@@ -1,6 +1,6 @@
 use super::encoder_block::EncoderBlock;
 use crate::layer_norm::norm::LayerNormalization;
-use candle_core::{Result, Tensor};
+use candle_core::{Device, Result, Tensor};
 
 #[derive(Debug)]
 pub struct Encoder<'a> {
@@ -9,8 +9,8 @@ pub struct Encoder<'a> {
 }
 
 impl<'a> Encoder<'a> {
-    pub fn new(layers: Vec<EncoderBlock<'a>>) -> Result<Self> {
-        let norm = LayerNormalization::new()?;
+    pub fn new(layers: Vec<EncoderBlock<'a>>, d_model: usize, device: &Device) -> Result<Self> {
+        let norm = LayerNormalization::new(d_model, device)?;
         Ok(Encoder { layers, norm })
     }
     pub fn forward(&self, mut xs: Tensor, src_mask: bool) -> Result<Tensor> {
@@ -31,7 +31,7 @@ mod tests {
 
     use crate::{
         embeddings::{
-            input_embeddings::{InputEmbeddings, SortedNodes},
+            input_embeddings::InputEmbeddings,
             pos_embeddings::PosEmbeddings,
         },
         feed_forward::feed_forward::FeedForwardBlock,
@@ -76,13 +76,15 @@ mod tests {
                     MultiHeadAttnBlock::new(d_model, num_heads, dropout, &device).unwrap(),
                     FeedForwardBlock::new(d_model, dropout, d_ff, &device).unwrap(),
                     dropout,
+                    d_model,
+                    &device,
                 )
                 .unwrap(),
             )
         }
         // println!("layers: \n{:?}\n", layers);
 
-        let encoder = Encoder::new(layers).unwrap();
+        let encoder = Encoder::new(layers, d_model, &device).unwrap();
         // println!("encoder: \n{:?}\n", encoder);
         let t = encoder.forward(encoder_input, false).unwrap();
         println!("encoder_output: \n{}\n", t);

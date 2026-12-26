@@ -17,9 +17,9 @@ pub struct ResidualConnection {
 }
 
 impl ResidualConnection {
-    pub fn new(dropout: f32) -> Result<Self> {
+    pub fn new(dropout: f32, d_model: usize, device: &Device) -> Result<Self> {
         let dropout = Dropout::new(dropout);
-        let norm = LayerNormalization::new()?;
+        let norm = LayerNormalization::new(d_model, device)?;
         Ok(ResidualConnection { dropout, norm })
     }
 

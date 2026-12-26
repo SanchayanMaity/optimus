@@ -18,11 +18,11 @@ pub fn wordlevel_tokenizer() -> Result<()> {
     // normalize input with a specified sequence of normalizers
     let normalizer =
         NormalizerSequence::new(vec![NFD.into(), StripAccents.into(), Lowercase.into()]);
-    tokenizer.with_normalizer(normalizer);
+    tokenizer.with_normalizer(Some(normalizer))?;
 
     // pre-tokenize input i.e. split our input text using a sequence of pre-tokenizers
     let pre_tokenizer = Sequence::new(vec![Whitespace.into(), Digits::new(true).into()]);
-    tokenizer.with_pre_tokenizer(pre_tokenizer);
+    tokenizer.with_pre_tokenizer(Some(pre_tokenizer));
 
     // tokenizer's model trainer
     let mut trainer: TrainerWrapper = WordLevelTrainer::builder()
@@ -50,7 +50,7 @@ pub fn wordlevel_tokenizer() -> Result<()> {
     // - Repeat until the vocabulary (e.g., the number of tokens) has reached the size we want.
     tokenizer.train_from_files(&mut trainer, files)?;
     // post processor
-    tokenizer.with_post_processor(
+    tokenizer.with_post_processor(Some(
         TemplateProcessing::builder()
             .try_single("[CLS] $A [SEP]")
             .unwrap()
@@ -59,7 +59,7 @@ pub fn wordlevel_tokenizer() -> Result<()> {
             .special_tokens(vec![("[CLS]", 1), ("[SEP]", 2)])
             .build()
             .unwrap(),
-    );
+    ));
     // save tokenizer
     tokenizer.save("./wordlevel-wiki.json", false)?;
 

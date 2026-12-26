@@ -1,6 +1,6 @@
 use super::decoder_block::DecoderBlock;
 use crate::layer_norm::norm::LayerNormalization;
-use candle_core::{Result, Tensor};
+use candle_core::{Device, Result, Tensor};
 
 /// The `Decoder` represents the decoder component of the Transformer architecture.
 /// It consists of a series of `DecoderBlock` layers, followed by a layer normalization step.
@@ -54,8 +54,8 @@ impl<'a> Decoder<'a> {
     ///
     /// Returns a `Result` containing the new `Decoder` instance on success, or an error if
     /// the layer normalization module could not be created.
-    pub fn new(layers: Vec<DecoderBlock<'a>>) -> Result<Self> {
-        let norm = LayerNormalization::new()?;
+    pub fn new(layers: Vec<DecoderBlock<'a>>, d_model: usize, device: &Device) -> Result<Self> {
+        let norm = LayerNormalization::new(d_model, device)?;
         Ok(Decoder { layers, norm })
     }
     /// Performs the forward pass through the decoder component.
@@ -138,13 +138,15 @@ mod tests {
                     MultiHeadAttnBlock::new(d_model, num_heads, dropout, &device).unwrap(),
                     FeedForwardBlock::new(d_model, dropout, d_ff, &device).unwrap(),
                     dropout,
+                    d_model,
+                    &device,
                 )
                 .unwrap(),
             )
         }
         let dummy_encoder_output = decoder_input.clone();
 
-        let decoder = Decoder::new(layers).unwrap();
+        let decoder = Decoder::new(layers, d_model, &device).unwrap();
         let t = decoder
             .forward(decoder_input, &dummy_encoder_output, false, true)
             .unwrap();

@@ -1,4 +1,4 @@
-use candle_core::{Result, Tensor};
+use candle_core::{Device, Result, Tensor};
 use candle_nn::Dropout;
 
 use crate::{
@@ -15,10 +15,16 @@ pub struct EncoderBlock<'a> {
 }
 
 impl<'a> EncoderBlock<'a> {
-    pub fn new(mha: MultiHeadAttnBlock<'a>, ff: FeedForwardBlock, dropout: f32) -> Result<Self> {
+    pub fn new(
+        mha: MultiHeadAttnBlock<'a>,
+        ff: FeedForwardBlock,
+        dropout: f32,
+        d_model: usize,
+        device: &Device,
+    ) -> Result<Self> {
         let mut rconns = Vec::with_capacity(2);
         for conn in 0..2 {
-            rconns.push(ResidualConnection::new(dropout)?);
+            rconns.push(ResidualConnection::new(dropout, d_model, device)?);
         }
         Ok(EncoderBlock { mha, ff, rconns })
     }

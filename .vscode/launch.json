@@ -44,7 +44,7 @@
         {
             "type": "lldb",
             "request": "launch",
-            "name": "Metal Kernel Launch (test)",
+            "name": "Matmul (test)",
             "cargo": {
                 "args": [
                     "test",
@@ -52,7 +52,7 @@
                 ],
             },
             "args": [
-                "test_metal_kernel_launch",
+                "test_matmul",
                 "--nocapture"
             ],
             "cwd": "${workspaceFolder}"

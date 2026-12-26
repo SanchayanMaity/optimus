@@ -1,4 +1,4 @@
-use candle_core::{Device, Module, Result, Tensor};
+use candle_core::{DType, Device, Module, Result, Tensor};
 use candle_nn::LayerNorm;
 
 /// In deep neural networks, especially with many layers, the  outputs of neurons can grow very
@@ -16,9 +16,9 @@ pub struct LayerNormalization(LayerNorm);
 
 impl LayerNormalization {
     /// `LayerNormalizartion` wraps the built-in `LayerNorm` type.
-    pub fn new() -> Result<Self> {
-        let w = Tensor::new(1f32, &Device::Cpu)?;
-        let b = Tensor::new(0f32, &Device::Cpu)?;
+    pub fn new(d_model: usize, device: &Device) -> Result<Self> {
+        let w = Tensor::ones((d_model,), DType::F32, device)?;
+        let b = Tensor::zeros((d_model,), DType::F32, device)?;
         let layer_norm = LayerNorm::new(w, b, 1e-5);
         Ok(LayerNormalization(layer_norm))
     }

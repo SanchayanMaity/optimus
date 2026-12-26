@@ -58,7 +58,7 @@ mod tests {
 
     #[test]
     fn verify_feedforward_new() {
-        let device = Device::new_metal(0).unwrap();
+        let device = Device::Cpu;
         let ff = FeedForwardBlock::new(512, 0.3, 2048, &device).unwrap();
         println!("linear_1: {}\n", ff.linear_1.weight());
         println!("linear_1: {}\n", ff.linear_1.bias().unwrap());

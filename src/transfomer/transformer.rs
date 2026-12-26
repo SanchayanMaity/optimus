@@ -70,6 +70,8 @@ pub fn build_transformer<'a>(
             MultiHeadAttnBlock::new(d_model, num_heads, dropout, &device)?,
             FeedForwardBlock::new(d_model, dropout, d_ff, &device)?,
             dropout,
+            d_model,
+            &device,
         )?)
     }
 
@@ -80,11 +82,13 @@ pub fn build_transformer<'a>(
             MultiHeadAttnBlock::new(d_model, num_heads, dropout, &device)?,
             FeedForwardBlock::new(d_model, dropout, d_ff, &device)?,
             dropout,
+            d_model,
+            &device,
         )?)
     }
 
-    let encoder = Encoder::new(encoder_blocks)?;
-    let decoder = Decoder::new(decoder_blocks)?;
+    let encoder = Encoder::new(encoder_blocks, d_model, &device)?;
+    let decoder = Decoder::new(decoder_blocks, d_model, &device)?;
 
     let projection_layer = ProjectionLayer::new(d_model, tgt_vocab_size)?;
 

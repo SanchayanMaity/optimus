@@ -75,7 +75,7 @@ impl PosEmbeddings {
 
 #[cfg(test)]
 mod tests {
-    use crate::embeddings::input_embeddings::{InputEmbeddings, SortedNodes};
+    use crate::embeddings::input_embeddings::InputEmbeddings;
 
     use super::*;
     use candle_core::Device;
@@ -83,14 +83,14 @@ mod tests {
 
     #[test]
     fn verify_pos_embeddings_new() {
-        let device = Device::new_metal(0).unwrap();
+        let device = Device::Cpu;
         let pe = PosEmbeddings::new(8, 512, Dropout::new(0.3), &device).unwrap();
         println!("positional embeddings: {}\n", pe.pos_embeddings);
     }
 
     #[test]
     fn test_pos_embeddings_forward() {
-        let device = Device::new_metal(0).unwrap();
+        let device = Device::Cpu;
 
         let tokenizer = Tokenizer::from_file("./src/tokenizer/wordlevel-wiki.json").unwrap();
 

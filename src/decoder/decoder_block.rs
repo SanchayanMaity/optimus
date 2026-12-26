@@ -1,4 +1,4 @@
-use candle_core::{Result, Tensor};
+use candle_core::{Device, Result, Tensor};
 use candle_nn::Dropout;
 
 use crate::{
@@ -41,10 +41,12 @@ impl<'a> DecoderBlock<'a> {
         cross_attn: MultiHeadAttnBlock<'a>,
         ff: FeedForwardBlock,
         dropout: f32,
+        d_model: usize,
+        device: &Device,
     ) -> Result<Self> {
         let mut rconns = Vec::with_capacity(3);
         for conn in 0..3 {
-            rconns.push(ResidualConnection::new(dropout)?);
+            rconns.push(ResidualConnection::new(dropout, d_model, device)?);
         }
         Ok(DecoderBlock {
             self_attn,

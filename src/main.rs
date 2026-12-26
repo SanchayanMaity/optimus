@@ -40,7 +40,7 @@ fn main() -> Result<()> {
     let vocab_size = tokenizer.get_vocab_size(true);
     let token_ids = encoding.get_ids();
 
-    let device = Device::new_metal(0)?;
+    let device = Device::Cpu;
     let input_embeds = InputEmbeddings::new(vocab_size, D_MODEL, &device)?;
     let embeddings = input_embeds.forward(&token_ids, &device)?;
     println!("vector embeddings: {}", embeddings);

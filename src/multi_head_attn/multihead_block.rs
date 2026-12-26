@@ -5,8 +5,6 @@ use candle_nn::{
     Dropout, Init, Linear, VarBuilder, VarMap,
 };
 
-use crate::embeddings::input_embeddings::SortedNodes;
-
 /// Represents the `Multi-Head Attention Block` in the transformer architecture.
 #[derive(Debug)]
 pub struct MultiHeadAttnBlock<'a> {
@@ -95,8 +93,6 @@ impl<'a> MultiHeadAttnBlock<'a> {
             .matmul(&key.t()?.contiguous()?)?
             .broadcast_div(&t)?;
 
-        // let sorted_nodes = attn_scores.sort_nodes();
-        // Tensor::get_op_graph(sorted_nodes);
         // println!("raw_attn_scores: \n{}\n", attn_scores);
         // apply mask
         let mut attn_scores = match mask {
@@ -190,7 +186,7 @@ mod tests {
     use tokenizers::Tokenizer;
 
     use crate::embeddings::{
-        input_embeddings::{InputEmbeddings, SortedNodes},
+        input_embeddings::InputEmbeddings,
         pos_embeddings::PosEmbeddings,
     };
 
@@ -198,7 +194,7 @@ mod tests {
 
     #[test]
     fn verify_multiheadattnblock_new() {
-        let device = Device::new_metal(0).unwrap();
+        let device = Device::Cpu;
         let mha = MultiHeadAttnBlock::new(512, 4, 0.3, &device).unwrap();
         println!("w_q: {}\n", mha.w_q.weight());
         println!("w_q_bias: {}\n", mha.w_q.bias().unwrap());
@@ -208,13 +204,13 @@ mod tests {
 
     #[test]
     fn test_get_mask() {
-        let device = Device::new_metal(0).unwrap();
+        let device = Device::Cpu;
         let mask = get_mask(6, &device).unwrap();
         println!("mask: {}", mask);
     }
     #[test]
     fn test_masked_fill() {
-        let device = Device::new_metal(0).unwrap();
+        let device = Device::Cpu;
         let mask = get_mask(6, &device).unwrap();
         println!("mask: {}", mask);
     }
@@ -233,7 +229,7 @@ mod tests {
     }
     #[test]
     fn test_multiheadattnblock_forward() {
-        let device = Device::new_metal(0).unwrap();
+        let device = Device::Cpu;
 
         let tokenizer = Tokenizer::from_file("./src/tokenizer/wordlevel-wiki.json").unwrap();
 
@@ -261,8 +257,6 @@ mod tests {
         let attn = mha
             .forward(&encoder_input, &encoder_input, &encoder_input, true)
             .unwrap();
-        let sorted_nodes = attn.sort_nodes();
-        Tensor::get_op_graph(sorted_nodes);
         println!("\n attn_output: {}", attn);
     }
 }

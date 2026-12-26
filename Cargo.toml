@@ -6,12 +6,6 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-candle-core = { git = "https://github.com/huggingface/candle.git", features = ["metal"] }
-candle-nn = { git = "https://github.com/huggingface/candle.git", features = ["metal"] }
-tokenizers = "*"
-
-[patch."https://github.com/huggingface/candle.git"]
-candle-core = {git = "https://github.com/nihalpasham/candle"}
-candle-nn = {git = "https://github.com/nihalpasham/candle"}
-
-
+candle-core = "0.11.1"
+candle-nn = "0.11.1"
+tokenizers = "=0.23.1"
